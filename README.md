@@ -6,15 +6,21 @@
 *A Luminous Bilingual Celebration of Hazrat Fatemeh Zahra (SA) & Mother's Day — Next.js 15, Swiper.js & 3D Motion*
 
 [![Live Demo](https://img.shields.io/badge/LIVE%20SITE-GitHub%20Pages-E6BE74?style=for-the-badge&logo=githubpages&logoColor=07110D)](https://amiralisite.github.io/kowsar-mothers-day-nextjs/)
+[![Walkthrough Video](https://img.shields.io/badge/LINKEDIN%20VIDEO-3%20Min%20MP4-134A39?style=for-the-badge&logo=video&logoColor=E6BE74)](https://amiralisite.github.io/kowsar-mothers-day-nextjs/kowsar-amir-king-linkedin.mp4)
 [![Next.js](https://img.shields.io/badge/Next.js-15-07110D?style=for-the-badge&logo=nextdotjs&logoColor=E6BE74)](https://nextjs.org/)
 [![Swiper](https://img.shields.io/badge/Swiper.js-3D%20Sliders-134A39?style=for-the-badge&logo=swiper&logoColor=white)](https://swiperjs.com/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-v4-0F2820?style=for-the-badge&logo=tailwindcss&logoColor=E6BE74)](https://tailwindcss.com/)
 
 </div>
 
 ---
 
-## Visual Showcase · نمای بخش‌های جدید
+## Figma UX Architecture & Sitemap · نقشه طراحی فیگما
+
+![Figma Sitemap Blueprint](docs/figma-sitemap.jpg)
+
+---
+
+## Visual Showcase · نمای بخش‌های وب‌اپلیکیشن
 
 | Hero + Swiper Card Deck · کارت‌های دسته‌ای | Swiper 3D Coverflow · اسلایدر سه‌بعدی کوثر |
 | :---: | :---: |
@@ -41,8 +47,9 @@
 
 ---
 
-## Live Deployment & Creator · لینک آنلاین و طراح
+## Live Links & Creator · لینک‌های مستقیم
 
 - **Live Website**: [https://amiralisite.github.io/kowsar-mothers-day-nextjs/](https://amiralisite.github.io/kowsar-mothers-day-nextjs/)
-- **Creator**: **AMIR KING** (`@amiraliSite`)
-- **GitHub**: [https://github.com/amiraliSite](https://github.com/amiraliSite)
+- **Full 3-Min Walkthrough Video (MP4)**: [https://amiralisite.github.io/kowsar-mothers-day-nextjs/kowsar-amir-king-linkedin.mp4](https://amiralisite.github.io/kowsar-mothers-day-nextjs/kowsar-amir-king-linkedin.mp4)
+- **Figma Sitemap Diagram**: [https://amiralisite.github.io/kowsar-mothers-day-nextjs/figma-sitemap.jpg](https://amiralisite.github.io/kowsar-mothers-day-nextjs/figma-sitemap.jpg)
+- **Creator**: **AMIR KING** (`@amiraliSite`) — [GitHub](https://github.com/amiraliSite)
