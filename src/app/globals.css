@@ -131,3 +131,58 @@
 .luminous-card:hover::before {
   opacity: 1;
 }
+
+/* 3D Hover-Flip Rotating Cards */
+.flip-perspective {
+  perspective: 1400px;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .flip-perspective:hover .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+}
+
+.flip-perspective.is-flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Swiper Custom Emerald & Gold Luminous Styling */
+.kowsar-swiper {
+  --swiper-theme-color: #e6be74;
+  --swiper-pagination-bullet-inactive-color: #8c7a56;
+  --swiper-pagination-bullet-inactive-opacity: 0.45;
+  padding-bottom: 48px !important;
+}
+
+.kowsar-swiper .swiper-pagination-bullet {
+  width: 8px;
+  height: 8px;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.kowsar-swiper .swiper-pagination-bullet-active {
+  width: 26px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b6832c, #fbe6b2);
+  box-shadow: 0 0 12px rgba(230, 190, 116, 0.75);
+}

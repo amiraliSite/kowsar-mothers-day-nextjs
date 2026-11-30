@@ -2,43 +2,42 @@
 
 # KOWSAR LIGHT · کوثرِ نور
 
-**جشن نورانی ولادت حضرت فاطمه زهرا (س) و روز مادر · ساخته شده با Next.js 15**  
-*A Luminous Bilingual Celebration of the Birth Anniversary of Hazrat Fatemeh Zahra (SA) & Mother's Day*
+**جشن نورانی ولادت حضرت فاطمه زهرا (س) و روز مادر · نسخه پیشرفته با Swiper 3D و کارت‌های چرخشی**  
+*A Luminous Bilingual Celebration of Hazrat Fatemeh Zahra (SA) & Mother's Day — Next.js 15, Swiper.js & 3D Motion*
 
 [![Live Demo](https://img.shields.io/badge/LIVE%20SITE-GitHub%20Pages-E6BE74?style=for-the-badge&logo=githubpages&logoColor=07110D)](https://amiralisite.github.io/kowsar-mothers-day-nextjs/)
 [![Next.js](https://img.shields.io/badge/Next.js-15-07110D?style=for-the-badge&logo=nextdotjs&logoColor=E6BE74)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-134A39?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Swiper](https://img.shields.io/badge/Swiper.js-3D%20Sliders-134A39?style=for-the-badge&logo=swiper&logoColor=white)](https://swiperjs.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-v4-0F2820?style=for-the-badge&logo=tailwindcss&logoColor=E6BE74)](https://tailwindcss.com/)
 
 </div>
 
 ---
 
-## Visual Preview · نمای بصری وب‌اپلیکیشن
+## Visual Showcase · نمای بخش‌های جدید
 
-| Luminous Preloader · لودینگ پیش‌پردازش | Night Sanctuary (FA RTL) · نمای شب فارسی |
+| Hero + Swiper Card Deck · کارت‌های دسته‌ای | Swiper 3D Coverflow · اسلایدر سه‌بعدی کوثر |
 | :---: | :---: |
-| ![Preloader](docs/screenshots/01-preloader.png) | ![Dark FA Hero](docs/screenshots/02-hero-dark-fa.png) |
+| ![Hero Swiper Deck](docs/screenshots/02-hero-swiper-deck.png) | ![Swiper Coverflow](docs/screenshots/03-swiper-coverflow.png) |
 
-| Day Dawn Mode (EN LTR) · نمای روز انگلیسی | Greeting Card Studio · استودیو کارت هدیه |
+| 3D Hover-Flip Cards · کارت‌های چرخشی با هاور | Tasbih & Floral Tributes · تسبیحات و دل‌نوشته‌ها |
 | :---: | :---: |
-| ![Light EN Hero](docs/screenshots/03-hero-light-en.png) | ![Card Studio](docs/screenshots/04-card-studio.png) |
+| ![3D Flip Cards](docs/screenshots/04-3d-flip-cards.png) | ![Tasbih & Light EN](docs/screenshots/05-tasbih-light-en.png) |
 
-| Salawat Light & Footer · رواق صلوات و فوتر | Mobile Bottom Nav · منوی پایین موبایل |
+| Luminous Preloader · لودینگ پیش‌پردازش | Mobile Bottom Tab Bar · منوی پایین موبایل |
 | :---: | :---: |
-| ![Footer](docs/screenshots/05-footer-tributes.png) | ![Mobile](docs/screenshots/06-mobile-bottom-nav.png) |
+| ![Preloader](docs/screenshots/01-preloader.png) | ![Mobile](docs/screenshots/06-mobile-bottom-nav.png) |
 
 ---
 
-## ویژگی‌های کلیدی · Core Highlights
+## امکانات نسخه جدید · Upgraded Features
 
-- **Luminous Preloader Curtain (`لودینگ پیش‌پردازش`)**: مدالیون هشت‌پر هندسی درخشان با نورپردازی طلایی-زمردی، تایپوگرافی *یا فاطمة الزهرا (س)* و امضای *AMIR KING*.
-- **Celestial Lighting Effects (`افکت‌های نوری زنده`)**: ذرات نورانی طلایی روی `<canvas>`، هاله‌های نوری پویا و حاشیه‌های واکنش‌گرا به حرکت نشانگر.
-- **Full Bilingual RTL / LTR (`دوزبانه فارسی و انگلیسی`)**: تغییر لحظه‌ای زبان و جهت چیدمان بین فارسی (`RTL`) و انگلیسی (`LTR`).
-- **Day & Night Theme (`تم روز و شب ☀️ / 🌙`)**: جابه‌جایی روان بین حالت شب زمردی درخشان و حالت روز عاج و طلا.
-- **Interactive Greeting Card Studio (`استودیو ساخت و دانلود کارت مادر`)**: شخصی‌سازی نام مادر، انتخاب متن شاعرانه و قاب نوری، پیش‌نمایش سه‌بعدی زنده و **دانلود تصویر کارت PNG**.
-- **Salawat Light Counter & Tribute Wall (`رواق صلوات و دل‌نوشته‌ها`)**: افروختن نور صلوات و ثبت دل‌نوشته برای مادران با ذخیره‌سازی دائمی در `localStorage`.
-- **100% Mobile-Responsive Bottom Tab Bar (`منوی نوار پایین موبایل`)**: نوار ناوبری پایین صفحه اختصاصی موبایل با ارتفاع بهینه و دسترس‌پذیری کامل.
+- **Hero Swiper Card Deck (`EffectCards`)**: دسته کارت‌های تعاملی در بخش اول سایت با قابلیت کشیدن، لمس و پخش خودکار با افکت سایه سه‌بعدی.
+- **Swiper 3D Coverflow Slider (`اسلایدر سه‌بعدی کوثر`)**: شش تابلوی اختصاصی با چیدمان سه‌بعدی کاورفلو، دکمه‌های ناوبری زمردی و صفحه‌بندی درخشان (کاملاً هماهنگ با فارسی RTL و انگلیسی LTR).
+- **3D Hover-Flip Cards (`کارت‌های چرخشی سه‌بعدی هنگام هاور`)**: شش کارت دوطرفه که با حرکت موس (یا لمس در موبایل) ۱۸۰ درجه می‌چرخند و متن شاعرانه پشت کارت را می‌توان با یک کلیک به استودیو کارت هدیه فرستاد.
+- **Digital Tasbih Hazrat Zahra (SA) & Floral Tributes (`تسبیح دیجیتال و گل‌آرایی پیام`)**: شمارنده تعاملی تسبیحات حضرت زهرا (۳۴-۳۳-۳۳)، شمارنده صلوات نوری و امکان انتخاب دسته گل برای دل‌نوشته‌های ماندگار (`localStorage`).
+- **Interactive Greeting Card Studio (PNG Export)**: شخصی‌سازی کامل پیام، انتخاب از ۴ تم نوری (`زمرد و طلا`، `عاج و مروارید`، `فانوس شبانه`، `یاقوت و یاس`) و خروجی تصویر **PNG**.
+- **Web Audio Serenity Chime · Bilingual FA/EN · Day/Night Mode · Fixed Mobile Bottom Nav**.
 
 ---
 
@@ -47,18 +46,3 @@
 - **Live Website**: [https://amiralisite.github.io/kowsar-mothers-day-nextjs/](https://amiralisite.github.io/kowsar-mothers-day-nextjs/)
 - **Creator**: **AMIR KING** (`@amiraliSite`)
 - **GitHub**: [https://github.com/amiraliSite](https://github.com/amiraliSite)
-
----
-
-## Local Development · اجرای محلی
-
-```bash
-npm install
-npm run dev
-```
-
-Static export for GitHub Pages:
-
-```bash
-NODE_ENV=production GITHUB_PAGES=true npm run build
-```

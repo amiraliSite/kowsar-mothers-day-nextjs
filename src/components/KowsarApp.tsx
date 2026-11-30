@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Code2,
@@ -11,12 +11,16 @@ import {
   Send,
   Sparkles,
   Sun,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { DICTIONARIES, type Lang, type ThemeMode } from '@/data/i18n';
 import { CREATOR_BRAND, SOCIAL_LINKS } from '@/data/socials';
-import { assetPath } from '@/lib/assetPath';
 import PreloaderCurtain from './PreloaderCurtain';
 import LuminousBackdrop from './LuminousBackdrop';
+import HeroCardDeck from './HeroCardDeck';
+import KowsarCoverflowSlider from './KowsarCoverflowSlider';
+import FlipCardsSection from './FlipCardsSection';
 import GreetingCardStudio from './GreetingCardStudio';
 import TributeWallSection from './TributeWallSection';
 import MobileBottomNav from './MobileBottomNav';
@@ -26,10 +30,18 @@ export default function KowsarApp() {
   const [theme, setTheme] = useState<ThemeMode>('dark');
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('sanctuary');
+  const [chimeActive, setChimeActive] = useState(false);
+  const [externalCard, setExternalCard] = useState<{
+    headline: string;
+    body: string;
+    nonce: number;
+  } | null>(null);
+
+  const audioTimerRef = useRef<number | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
 
   const dict = DICTIONARIES[lang];
 
-  // Sync HTML attributes for RTL/LTR & Tailwind dark mode
   useEffect(() => {
     const root = document.documentElement;
     root.lang = lang;
@@ -45,9 +57,8 @@ export default function KowsarApp() {
     }
   }, [theme]);
 
-  // Track active section on scroll for desktop & mobile nav
   useEffect(() => {
-    const sectionIds = ['sanctuary', 'virtues', 'studio', 'tributes'];
+    const sectionIds = ['sanctuary', 'gallery', 'virtues', 'studio', 'tributes'];
     const handleScroll = () => {
       const y = window.scrollY + 240;
       for (let i = sectionIds.length - 1; i >= 0; i--) {
@@ -62,6 +73,60 @@ export default function KowsarApp() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Gentle Web Audio Serenity Chime loop when user enables sound
+  useEffect(() => {
+    if (!chimeActive) {
+      if (audioTimerRef.current) {
+        window.clearInterval(audioTimerRef.current);
+        audioTimerRef.current = null;
+      }
+      return;
+    }
+
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioContextClass) return;
+
+    const ctx = audioCtxRef.current ?? new AudioContextClass();
+    audioCtxRef.current = ctx;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => undefined);
+    }
+
+    // D Hijaz / Bayati serene luminous notes
+    const notes = [293.66, 329.63, 440.0, 523.25, 440.0, 392.0];
+    let step = 0;
+
+    const playNote = () => {
+      if (!audioCtxRef.current) return;
+      const now = audioCtxRef.current.currentTime;
+      const osc = audioCtxRef.current.createOscillator();
+      const gain = audioCtxRef.current.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(notes[step % notes.length], now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+      osc.connect(gain);
+      gain.connect(audioCtxRef.current.destination);
+      osc.start(now);
+      osc.stop(now + 2.25);
+      step += 1;
+    };
+
+    playNote();
+    audioTimerRef.current = window.setInterval(playNote, 1800);
+
+    return () => {
+      if (audioTimerRef.current) {
+        window.clearInterval(audioTimerRef.current);
+        audioTimerRef.current = null;
+      }
+    };
+  }, [chimeActive]);
+
   const navigateTo = (id: string) => {
     setActiveSection(id);
     const el = document.getElementById(id);
@@ -70,12 +135,9 @@ export default function KowsarApp() {
     }
   };
 
-  const handleCardPointerMove = (e: React.MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    e.currentTarget.style.setProperty('--mx', `${x}%`);
-    e.currentTarget.style.setProperty('--my', `${y}%`);
+  const handleApplyToStudio = (headline: string, body: string) => {
+    setExternalCard({ headline, body, nonce: Date.now() });
+    navigateTo('studio');
   };
 
   const toggleLanguage = () => setLang((prev) => (prev === 'fa' ? 'en' : 'fa'));
@@ -94,10 +156,9 @@ export default function KowsarApp() {
 
       <LuminousBackdrop theme={theme} />
 
-      {/* Desktop Top Header (3 zones) + Compact Mobile Micro-Header */}
+      {/* Desktop Top Header + Compact Mobile Micro-Header */}
       <header className="sticky top-0 z-30 border-b border-[#B6832C]/20 dark:border-[#E6BE74]/15 bg-[#FBF8F1]/82 dark:bg-[#060D0B]/80 backdrop-blur-xl transition-colors">
         <div className="mx-auto flex h-12 md:h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* Brand Zone */}
           <button
             type="button"
             onClick={() => navigateTo('sanctuary')}
@@ -116,7 +177,6 @@ export default function KowsarApp() {
             </div>
           </button>
 
-          {/* Desktop Centered Nav */}
           <nav
             aria-label="Desktop navigation"
             className="hidden md:flex items-center gap-1 rounded-full border border-[#B6832C]/20 dark:border-[#E6BE74]/15 bg-white/60 dark:bg-[#0B1613]/70 p-1"
@@ -124,7 +184,8 @@ export default function KowsarApp() {
             {(
               [
                 ['sanctuary', dict.nav.sanctuary],
-                ['virtues', dict.nav.virtues],
+                ['gallery', dict.nav.slider],
+                ['virtues', dict.nav.flipCards],
                 ['studio', dict.nav.studio],
                 ['tributes', dict.nav.tributes],
               ] as const
@@ -135,7 +196,7 @@ export default function KowsarApp() {
                   key={id}
                   type="button"
                   onClick={() => navigateTo(id)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-medium transition cursor-pointer ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition cursor-pointer ${
                     active
                       ? 'bg-[#B6832C] dark:bg-[#E6BE74] text-white dark:text-[#07110D] shadow-sm'
                       : 'text-[#4A5E54] dark:text-[#B9C5BC] hover:text-[#10241C] dark:hover:text-[#F6F1E7]'
@@ -147,8 +208,25 @@ export default function KowsarApp() {
             })}
           </nav>
 
-          {/* Controls Zone: Language Toggle & Sun/Moon Theme Toggle */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setChimeActive((v) => !v)}
+              aria-label={chimeActive ? dict.hero.soundOn : dict.hero.soundOff}
+              title={chimeActive ? dict.hero.soundOn : dict.hero.soundOff}
+              className={`inline-flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-full border transition cursor-pointer ${
+                chimeActive
+                  ? 'border-[#B6832C] dark:border-[#E6BE74] bg-[#B6832C]/20 dark:bg-[#E6BE74]/25 text-[#B6832C] dark:text-[#FBE6B2]'
+                  : 'border-[#B6832C]/30 dark:border-[#E6BE74]/25 bg-white/75 dark:bg-[#0B1613]/85 text-[#4A5E54] dark:text-[#B9C5BC]'
+              }`}
+            >
+              {chimeActive ? (
+                <Volume2 className="h-4 w-4" />
+              ) : (
+                <VolumeX className="h-4 w-4" />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={toggleLanguage}
@@ -178,18 +256,17 @@ export default function KowsarApp() {
       </header>
 
       <main className="relative z-10">
-        {/* HERO SANCTUARY SECTION */}
+        {/* HERO SANCTUARY WITH INTERACTIVE SWIPER CARDS DECK */}
         <section
           id="sanctuary"
-          className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-10 pb-20 sm:pt-16 sm:pb-28"
+          className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-16 sm:pb-24"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            {/* Editorial Copy Column */}
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-6 space-y-6"
+              className="lg:col-span-7 space-y-6"
             >
               <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#B6832C] dark:text-[#E6BE74]">
                 <span className="h-1.5 w-6 rounded-full bg-[#B6832C] dark:bg-[#E6BE74]" />
@@ -230,7 +307,6 @@ export default function KowsarApp() {
                 </button>
               </div>
 
-              {/* Luminous Verse Bar */}
               <div className="rounded-2xl border border-[#B6832C]/25 dark:border-[#E6BE74]/20 bg-white/75 dark:bg-[#0B1613]/70 backdrop-blur-md p-4 sm:p-5 shadow-sm">
                 <p className="text-sm sm:text-base font-semibold text-[#10241C] dark:text-[#FBE6B2]">
                   {dict.hero.poetryVerse}
@@ -241,116 +317,36 @@ export default function KowsarApp() {
               </div>
             </motion.div>
 
-            {/* Luminous Arch Hero Sanctuary Visual */}
+            {/* Stacked Interactive Swiper Cards Deck */}
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-6 relative flex items-center justify-center"
+              className="lg:col-span-5"
             >
-              {/* Radiant Rotating Geometric Halo Behind Image */}
-              <div className="pointer-events-none absolute -inset-4 rounded-[36px] bg-gradient-to-tr from-[#E6BE74]/25 via-transparent to-[#1D6B52]/25 blur-2xl animate-halo-breathe" />
-
-              <div className="relative w-full overflow-hidden rounded-[28px] border border-[#B6832C]/40 dark:border-[#E6BE74]/35 bg-[#08120E] shadow-[0_30px_80px_rgba(0,0,0,0.35)] luminous-sweep">
-                <img
-                  src={assetPath('/images/hero-sanctuary.jpg')}
-                  alt={dict.hero.headlineAccent}
-                  className="aspect-[16/10] w-full object-cover transition duration-700 hover:scale-[1.03]"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060D0B]/85 via-transparent to-transparent" />
-
-                {/* Floating Medallion Inset */}
-                <div className="absolute bottom-4 start-4 end-4 flex items-center justify-between gap-3 rounded-2xl border border-[#E6BE74]/30 bg-[#07110D]/80 backdrop-blur-md px-4 py-3 text-[#F6F1E7]">
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={assetPath('/images/pearl-medallion.jpg')}
-                      alt="Kowsar Medallion"
-                      className="h-10 w-10 rounded-full object-cover border border-[#E6BE74]/60"
-                    />
-                    <div>
-                      <p className="text-xs sm:text-sm font-bold text-[#FBE6B2]">
-                        {dict.preloaderCalligraphy}
-                      </p>
-                      <p className="text-[11px] text-[#C5D1C8]">
-                        {dict.brandSub}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <HeroCardDeck dict={dict} lang={lang} />
             </motion.div>
           </div>
         </section>
 
-        {/* VIRTUES & LUMINOUS REFLECTIONS GALLERY */}
-        <section
-          id="virtues"
-          className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24"
-        >
-          <div className="mb-12 max-w-2xl">
-            <p className={`text-xs font-semibold text-[#B6832C] dark:text-[#E6BE74] ${lang === 'en' ? 'font-mono-tech uppercase tracking-[0.2em]' : ''}`}>
-              {dict.virtuesSection.eyebrow}
-            </p>
-            <h2
-              className={`mt-2 text-2xl sm:text-4xl font-bold text-[#10241C] dark:text-[#F6F1E7] ${
-                lang === 'en' ? 'font-editorial-en' : ''
-              }`}
-            >
-              {dict.virtuesSection.title}
-            </h2>
-            <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#4A5E54] dark:text-[#B9C5BC]">
-              {dict.virtuesSection.description}
-            </p>
-          </div>
+        {/* SWIPER 3D COVERFLOW GALLERY */}
+        <KowsarCoverflowSlider dict={dict} lang={lang} />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-            {dict.virtuesSection.items.map((item, idx) => (
-              <motion.article
-                key={item.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.5, delay: idx * 0.08 }}
-                onMouseMove={handleCardPointerMove}
-                className="luminous-card group overflow-hidden rounded-3xl border border-[#B6832C]/25 dark:border-[#E6BE74]/20 bg-white/85 dark:bg-[#0B1613]/85 backdrop-blur-xl shadow-lg"
-              >
-                <div className="relative overflow-hidden aspect-[4/3]">
-                  <img
-                    src={assetPath(item.image)}
-                    alt={item.title}
-                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060D0B]/75 via-transparent to-transparent" />
-                  <span className="absolute top-4 start-4 rounded-full border border-[#E6BE74]/45 bg-[#07110D]/80 px-3 py-1 text-[11px] font-semibold text-[#FBE6B2] backdrop-blur-md">
-                    {item.tag}
-                  </span>
-                </div>
-
-                <div className="p-6 sm:p-7 space-y-3">
-                  <div>
-                    <h3 className="text-xl font-bold text-[#10241C] dark:text-[#F6F1E7]">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs font-medium text-[#B6832C] dark:text-[#E6BE74] mt-0.5">
-                      {item.subtitle}
-                    </p>
-                  </div>
-                  <p className="text-sm leading-relaxed text-[#4A5E54] dark:text-[#B9C5BC]">
-                    {item.excerpt}
-                  </p>
-                  <blockquote className="border-s-2 border-[#B6832C] dark:border-[#E6BE74] ps-3 pt-0.5 text-xs sm:text-sm italic text-[#10241C] dark:text-[#FBE6B2]">
-                    {item.quote}
-                  </blockquote>
-                </div>
-              </motion.article>
-            ))}
-          </div>
-        </section>
+        {/* INTERACTIVE 3D HOVER-ROTATING CARDS */}
+        <FlipCardsSection
+          dict={dict}
+          lang={lang}
+          onApplyToStudio={handleApplyToStudio}
+        />
 
         {/* INTERACTIVE GREETING CARD STUDIO */}
-        <GreetingCardStudio dict={dict} lang={lang} />
+        <GreetingCardStudio
+          dict={dict}
+          lang={lang}
+          externalCard={externalCard}
+        />
 
-        {/* SALAWAT COUNTER & TRIBUTE WALL */}
+        {/* TASBIH, SALAWAT COUNTER & FLORAL TRIBUTE WALL */}
         <TributeWallSection dict={dict} lang={lang} />
       </main>
 
@@ -409,7 +405,6 @@ export default function KowsarApp() {
         </div>
       </footer>
 
-      {/* FIXED MOBILE BOTTOM TAB BAR */}
       <MobileBottomNav
         dict={dict}
         activeSection={activeSection}

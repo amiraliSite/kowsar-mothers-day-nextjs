@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Copy, Download, Sparkles } from 'lucide-react';
 import type { Dictionary, Lang } from '@/data/i18n';
@@ -8,15 +8,15 @@ import type { Dictionary, Lang } from '@/data/i18n';
 interface GreetingCardStudioProps {
   dict: Dictionary;
   lang: Lang;
+  externalCard?: { headline: string; body: string; nonce: number } | null;
 }
 
-type FrameStyle = 'emerald' | 'alabaster' | 'lantern';
+type FrameStyle = 'emerald' | 'alabaster' | 'lantern' | 'rose';
 
 function wrapCanvasText(
   ctx: CanvasRenderingContext2D,
   text: string,
-  maxWidth: number,
-  isRtl: boolean
+  maxWidth: number
 ): string[] {
   const words = text.split(' ');
   const lines: string[] = [];
@@ -32,12 +32,13 @@ function wrapCanvasText(
     }
   }
   if (current) lines.push(current);
-  return isRtl ? lines : lines;
+  return lines;
 }
 
 export default function GreetingCardStudio({
   dict,
   lang,
+  externalCard,
 }: GreetingCardStudioProps) {
   const studio = dict.studioSection;
   const isRtl = lang === 'fa';
@@ -47,15 +48,29 @@ export default function GreetingCardStudio({
   );
   const [senderName, setSenderName] = useState('AMIR KING');
   const [presetId, setPresetId] = useState(studio.presets[0].id);
+  const [headlineText, setHeadlineText] = useState(studio.presets[0].headline);
+  const [bodyText, setBodyText] = useState(studio.presets[0].body);
   const [frameStyle, setFrameStyle] = useState<FrameStyle>('emerald');
   const [downloaded, setDownloaded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, mx: 50, my: 50 });
 
-  const activePreset = useMemo(
-    () => studio.presets.find((p) => p.id === presetId) ?? studio.presets[0],
-    [presetId, studio.presets]
-  );
+  // Sync defaults when switching FA/EN
+  useEffect(() => {
+    const matched =
+      studio.presets.find((p) => p.id === presetId) ?? studio.presets[0];
+    setHeadlineText(matched.headline);
+    setBodyText(matched.body);
+    setMotherName(lang === 'fa' ? 'مادر مهربانم' : 'Dearest Mother');
+  }, [lang, presetId, studio.presets]);
+
+  // Apply text when user selects a verse from any 3D Flip Card
+  useEffect(() => {
+    if (externalCard) {
+      setHeadlineText(externalCard.headline);
+      setBodyText(externalCard.body);
+    }
+  }, [externalCard]);
 
   const frameColors: Record<
     FrameStyle,
@@ -104,9 +119,29 @@ export default function GreetingCardStudio({
       canvasAccent: '#F4C97A',
       canvasText: '#FFF7E8',
     },
+    rose: {
+      bg: 'bg-gradient-to-br from-[#2B1018] via-[#18090E] to-[#341420]',
+      border: 'border-[#F3C6AE]/50',
+      accent: 'text-[#FAD6BF]',
+      text: 'text-[#FFF6F2]',
+      sub: 'text-[#E7C9BE]',
+      canvasStart: '#2E1119',
+      canvasEnd: '#14070B',
+      canvasAccent: '#F3C6AE',
+      canvasText: '#FFF6F2',
+    },
   };
 
   const palette = frameColors[frameStyle];
+
+  const handleSelectPreset = (id: string) => {
+    setPresetId(id);
+    const chosen = studio.presets.find((p) => p.id === id);
+    if (chosen) {
+      setHeadlineText(chosen.headline);
+      setBodyText(chosen.body);
+    }
+  };
 
   const handleCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -135,65 +170,71 @@ export default function GreetingCardStudio({
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1200, 800);
 
-    // Radiant top-center glow halo
     const halo = ctx.createRadialGradient(600, 200, 20, 600, 220, 480);
     halo.addColorStop(0, 'rgba(230, 190, 116, 0.24)');
     halo.addColorStop(1, 'rgba(230, 190, 116, 0)');
     ctx.fillStyle = halo;
     ctx.fillRect(0, 0, 1200, 800);
 
-    // Outer double ornamental frame
     ctx.strokeStyle = palette.canvasAccent;
     ctx.lineWidth = 3;
     ctx.strokeRect(38, 38, 1124, 724);
     ctx.lineWidth = 1;
     ctx.strokeRect(54, 54, 1092, 692);
 
+    // Corner diamonds
+    const corners: [number, number][] = [
+      [54, 54],
+      [1146, 54],
+      [54, 746],
+      [1146, 746],
+    ];
+    ctx.fillStyle = palette.canvasAccent;
+    for (const [cx, cy] of corners) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     ctx.direction = isRtl ? 'rtl' : 'ltr';
     ctx.textAlign = 'center';
 
-    // Top seal
     ctx.fillStyle = palette.canvasAccent;
     ctx.font = '600 22px Vazirmatn, Outfit, sans-serif';
     ctx.fillText(studio.cardSeal, 600, 130);
 
-    // Mother honoree name
     ctx.fillStyle = palette.canvasText;
     ctx.font = '800 54px Vazirmatn, Cormorant Garamond, serif';
-    ctx.fillText(motherName || studio.motherPlaceholder, 600, 240);
+    ctx.fillText(motherName || studio.motherPlaceholder, 600, 235);
 
-    // Preset headline
     ctx.fillStyle = palette.canvasAccent;
-    ctx.font = '700 32px Vazirmatn, Outfit, sans-serif';
-    ctx.fillText(activePreset.headline, 600, 325);
+    ctx.font = '700 30px Vazirmatn, Outfit, sans-serif';
+    ctx.fillText(headlineText, 600, 320);
 
-    // Body text wrapped
     ctx.fillStyle = palette.canvasText;
     ctx.font = '400 26px Vazirmatn, Outfit, sans-serif';
-    const lines = wrapCanvasText(ctx, activePreset.body, 860, isRtl);
+    const lines = wrapCanvasText(ctx, bodyText, 860);
     lines.forEach((line, i) => {
-      ctx.fillText(line, 600, 415 + i * 44);
+      ctx.fillText(line, 600, 405 + i * 44);
     });
 
-    // Divider line
     ctx.beginPath();
-    ctx.moveTo(420, 580);
-    ctx.lineTo(780, 580);
+    ctx.moveTo(420, 585);
+    ctx.lineTo(780, 585);
     ctx.strokeStyle = palette.canvasAccent;
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Footer signature
     ctx.fillStyle = palette.canvasAccent;
     ctx.font = '600 24px Vazirmatn, Outfit, sans-serif';
     ctx.fillText(
       `${studio.fromPrefix} ${senderName || 'AMIR KING'}`,
       600,
-      645
+      648
     );
 
     ctx.font = '500 16px Outfit, monospace';
-    ctx.fillText('KOWSAR LIGHT · AMIR KING', 600, 705);
+    ctx.fillText('KOWSAR LIGHT · AMIR KING', 600, 706);
 
     const url = canvas.toDataURL('image/png');
     const a = document.createElement('a');
@@ -206,13 +247,13 @@ export default function GreetingCardStudio({
   };
 
   const handleCopyText = async () => {
-    const shareText = `${studio.cardSeal}\n${motherName}\n${activePreset.headline}\n${activePreset.body}\n— ${senderName}`;
+    const shareText = `${studio.cardSeal}\n${motherName}\n${headlineText}\n${bodyText}\n— ${senderName}`;
     try {
       await navigator.clipboard.writeText(shareText);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
-      // Fallback safely ignored in non-HTTPS environments
+      // Safe fallback
     }
   };
 
@@ -222,7 +263,11 @@ export default function GreetingCardStudio({
       className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-20 sm:py-28"
     >
       <div className="mb-12 max-w-2xl">
-        <p className={`text-xs font-semibold text-[#B6832C] dark:text-[#E6BE74] ${lang === 'en' ? 'font-mono-tech uppercase tracking-[0.2em]' : ''}`}>
+        <p
+          className={`text-xs font-semibold text-[#B6832C] dark:text-[#E6BE74] ${
+            lang === 'en' ? 'font-mono-tech uppercase tracking-[0.2em]' : ''
+          }`}
+        >
           {studio.eyebrow}
         </p>
         <h2
@@ -238,46 +283,48 @@ export default function GreetingCardStudio({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Controls Panel */}
-        <div className="lg:col-span-5 rounded-3xl border border-[#B6832C]/25 dark:border-[#E6BE74]/20 bg-white/85 dark:bg-[#0B1613]/85 backdrop-blur-xl p-6 sm:p-7 shadow-xl space-y-5">
-          <div>
-            <label className="block text-xs font-semibold text-[#10241C] dark:text-[#E6BE74] mb-2">
-              {studio.motherLabel}
-            </label>
-            <input
-              type="text"
-              value={motherName}
-              onChange={(e) => setMotherName(e.target.value)}
-              placeholder={studio.motherPlaceholder}
-              className="w-full rounded-xl border border-[#B6832C]/30 dark:border-[#E6BE74]/25 bg-[#FBF8F1] dark:bg-[#07100D] px-4 py-2.5 text-sm text-[#10241C] dark:text-[#F6F1E7] outline-none focus:border-[#B6832C] dark:focus:border-[#E6BE74]"
-            />
+        <div className="lg:col-span-5 rounded-3xl border border-[#B6832C]/25 dark:border-[#E6BE74]/20 bg-white/85 dark:bg-[#0B1613]/85 backdrop-blur-xl p-6 sm:p-7 shadow-xl space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[#10241C] dark:text-[#E6BE74] mb-1.5">
+                {studio.motherLabel}
+              </label>
+              <input
+                type="text"
+                value={motherName}
+                onChange={(e) => setMotherName(e.target.value)}
+                placeholder={studio.motherPlaceholder}
+                className="w-full rounded-xl border border-[#B6832C]/30 dark:border-[#E6BE74]/25 bg-[#FBF8F1] dark:bg-[#07100D] px-3.5 py-2.5 text-sm text-[#10241C] dark:text-[#F6F1E7] outline-none focus:border-[#B6832C] dark:focus:border-[#E6BE74]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#10241C] dark:text-[#E6BE74] mb-1.5">
+                {studio.senderLabel}
+              </label>
+              <input
+                type="text"
+                value={senderName}
+                onChange={(e) => setSenderName(e.target.value)}
+                placeholder={studio.senderPlaceholder}
+                className="w-full rounded-xl border border-[#B6832C]/30 dark:border-[#E6BE74]/25 bg-[#FBF8F1] dark:bg-[#07100D] px-3.5 py-2.5 text-sm text-[#10241C] dark:text-[#F6F1E7] outline-none focus:border-[#B6832C] dark:focus:border-[#E6BE74]"
+              />
+            </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#10241C] dark:text-[#E6BE74] mb-2">
-              {studio.senderLabel}
-            </label>
-            <input
-              type="text"
-              value={senderName}
-              onChange={(e) => setSenderName(e.target.value)}
-              placeholder={studio.senderPlaceholder}
-              className="w-full rounded-xl border border-[#B6832C]/30 dark:border-[#E6BE74]/25 bg-[#FBF8F1] dark:bg-[#07100D] px-4 py-2.5 text-sm text-[#10241C] dark:text-[#F6F1E7] outline-none focus:border-[#B6832C] dark:focus:border-[#E6BE74]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#10241C] dark:text-[#E6BE74] mb-2">
+            <label className="block text-xs font-semibold text-[#10241C] dark:text-[#E6BE74] mb-1.5">
               {studio.presetLabel}
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {studio.presets.map((preset) => {
-                const selected = preset.id === activePreset.id;
+                const selected =
+                  preset.id === presetId && headlineText === preset.headline;
                 return (
                   <button
                     key={preset.id}
                     type="button"
-                    onClick={() => setPresetId(preset.id)}
+                    onClick={() => handleSelectPreset(preset.id)}
                     className={`rounded-xl px-3 py-2 text-xs font-medium border transition cursor-pointer ${
                       selected
                         ? 'border-[#B6832C] dark:border-[#E6BE74] bg-[#B6832C]/15 dark:bg-[#E6BE74]/20 text-[#10241C] dark:text-[#FBE6B2]'
@@ -292,27 +339,41 @@ export default function GreetingCardStudio({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#10241C] dark:text-[#E6BE74] mb-2">
+            <label className="block text-xs font-semibold text-[#10241C] dark:text-[#E6BE74] mb-1.5">
+              {studio.customBodyLabel}
+            </label>
+            <textarea
+              rows={2}
+              value={bodyText}
+              onChange={(e) => setBodyText(e.target.value)}
+              className="w-full rounded-xl border border-[#B6832C]/30 dark:border-[#E6BE74]/25 bg-[#FBF8F1] dark:bg-[#07100D] px-3.5 py-2 text-xs sm:text-sm text-[#10241C] dark:text-[#F6F1E7] outline-none focus:border-[#B6832C] dark:focus:border-[#E6BE74]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#10241C] dark:text-[#E6BE74] mb-1.5">
               {studio.themeLabel}
             </label>
-            <div className="grid grid-cols-3 gap-2">
-              {(['emerald', 'alabaster', 'lantern'] as FrameStyle[]).map((style) => {
-                const active = frameStyle === style;
-                return (
-                  <button
-                    key={style}
-                    type="button"
-                    onClick={() => setFrameStyle(style)}
-                    className={`rounded-xl px-3 py-2 text-xs font-medium border transition cursor-pointer ${
-                      active
-                        ? 'border-[#B6832C] dark:border-[#E6BE74] bg-[#B6832C] dark:bg-[#E6BE74] text-white dark:text-[#07110D]'
-                        : 'border-[#B6832C]/20 dark:border-white/10 text-[#4A5E54] dark:text-[#B9C5BC]'
-                    }`}
-                  >
-                    {studio.themes[style]}
-                  </button>
-                );
-              })}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {(['emerald', 'alabaster', 'lantern', 'rose'] as FrameStyle[]).map(
+                (style) => {
+                  const active = frameStyle === style;
+                  return (
+                    <button
+                      key={style}
+                      type="button"
+                      onClick={() => setFrameStyle(style)}
+                      className={`rounded-xl px-2.5 py-2 text-[11px] font-semibold border transition cursor-pointer ${
+                        active
+                          ? 'border-[#B6832C] dark:border-[#E6BE74] bg-[#B6832C] dark:bg-[#E6BE74] text-white dark:text-[#07110D]'
+                          : 'border-[#B6832C]/20 dark:border-white/10 text-[#4A5E54] dark:text-[#B9C5BC]'
+                      }`}
+                    >
+                      {studio.themes[style]}
+                    </button>
+                  );
+                }
+              )}
             </div>
           </div>
 
@@ -354,7 +415,6 @@ export default function GreetingCardStudio({
             transition={{ type: 'spring', stiffness: 220, damping: 24 }}
             className={`relative overflow-hidden rounded-3xl border-2 p-7 sm:p-11 shadow-[0_28px_70px_rgba(0,0,0,0.32)] luminous-sweep ${palette.bg} ${palette.border}`}
           >
-            {/* Pointer spotlight aura */}
             <div
               className="pointer-events-none absolute inset-0 transition-opacity duration-300"
               style={{
@@ -362,10 +422,9 @@ export default function GreetingCardStudio({
               }}
             />
 
-            {/* Inner ornamental border */}
             <div className="relative z-10 rounded-2xl border border-current/20 px-5 py-8 sm:px-9 sm:py-11 text-center">
               <div
-                className={`inline-flex items-center gap-2 text-xs sm:text-sm font-semibold tracking-wide ${palette.accent}`}
+                className={`inline-flex items-center gap-2 text-xs sm:text-sm font-semibold ${palette.accent}`}
               >
                 <Sparkles className="h-4 w-4" />
                 <span>{studio.cardSeal}</span>
@@ -381,13 +440,13 @@ export default function GreetingCardStudio({
               </h3>
 
               <p className={`mt-4 text-base sm:text-xl font-bold ${palette.accent}`}>
-                {activePreset.headline}
+                {headlineText}
               </p>
 
               <p
                 className={`mx-auto mt-4 max-w-xl text-sm sm:text-base leading-relaxed ${palette.sub}`}
               >
-                {activePreset.body}
+                {bodyText}
               </p>
 
               <div className="mx-auto my-7 h-px w-40 bg-gradient-to-r from-transparent via-[#E6BE74]/70 to-transparent" />
